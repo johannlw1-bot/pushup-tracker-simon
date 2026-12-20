@@ -21,7 +21,7 @@
 :root{
   --bg:#0B0D12; --card:#12151C; --field:#161A22; --line:#222734;
   --text:#F2F3F5; --muted:#8A8F9C; --dim:#5D6372;
-  --me:#DA2B44; --meTint:rgba(218,43,68,.16); --ink:#0B0D12; --danger:#FF8A8A; --good:#5BD68A;
+  --me:#962637; --meTint:rgba(150,38,55,.28); --meText:#E0707F; --onMe:#F2F3F5; --ink:#0B0D12; --danger:#FF8A8A; --good:#5BD68A;
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
   --cond:'Barlow Condensed','Barlow',system-ui,sans-serif;
 }
@@ -40,7 +40,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 /* ---------- Startseite ---------- */
 #home{position:fixed;inset:0;touch-action:none;display:flex;flex-direction:column;gap:12px;padding:calc(10px + var(--st)) 16px calc(22px + var(--sb));background:var(--bg);overflow:hidden}
 .topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 4px;flex-shrink:0}
-.topbar span b{font-weight:700;color:var(--me)}
+.topbar span b{font-weight:700;color:var(--meText)}
 .topbar span{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--cond);font-size:15px;font-weight:700;letter-spacing:.3px;color:var(--muted);white-space:nowrap;text-transform:uppercase}
 .iconbtn,.back{width:44px;height:44px;border-radius:12px;border:0;background:var(--field);color:var(--text);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
 .status{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:4px;background:#FF5A5A;display:none}
@@ -60,7 +60,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .rowp.me .c-tot{font-size:26px}
 .c-gap{width:52px;text-align:right;font-family:var(--cond);font-size:16px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
 .c-gap.plus{color:var(--good)}
-.c-gap.minus{color:var(--me)}
+.c-gap.minus{color:var(--meText)}
 .rowp.flash{animation:flash .8s ease-out}
 @keyframes flash{0%{background:var(--me)}100%{background:var(--meTint)}}
 /* Ziel (im Verlauf oben rechts) */
@@ -75,15 +75,15 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .goalcard input:focus{outline:none}
 .goalcard .gh{font-size:14px;color:var(--muted)}
 .quick{flex-shrink:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.quick button{height:58px;border-radius:14px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:24px;font-weight:700;transition:transform .1s}
+.quick button{height:58px;border-radius:14px;border:0;background:var(--me);color:var(--onMe);font-family:var(--cond);font-size:24px;font-weight:700;transition:transform .1s}
 .quick button:active,.send:active{transform:scale(.94)}
 #addForm{flex-shrink:0;display:flex;align-items:center;height:58px;padding:5px 5px 5px 18px;border-radius:14px;background:var(--field)}
 #amount{flex:1;min-width:0;height:48px;border:0;background:transparent;color:#fff;font-size:18px;font-weight:600}
 #amount::placeholder{color:#FFFFFF80}
 #amount:focus{outline:none}
 #addForm:focus-within{box-shadow:0 0 0 2px var(--me)}
-.send{height:48px;flex-shrink:0;padding:0 16px;border-radius:10px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:20px;font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:6px;transition:transform .1s}
-.gsave{height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:20px;font-weight:700;text-transform:uppercase;flex-shrink:0}
+.send{height:48px;flex-shrink:0;padding:0 16px;border-radius:10px;border:0;background:var(--me);color:var(--onMe);font-family:var(--cond);font-size:20px;font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:6px;transition:transform .1s}
+.gsave{height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--me);color:var(--onMe);font-family:var(--cond);font-size:20px;font-weight:700;text-transform:uppercase;flex-shrink:0}
 
 /* ---------- Verlauf ---------- */
 #log{min-height:100%;background:var(--bg);padding:calc(14px + var(--st)) 16px calc(32px + var(--sb));display:flex;flex-direction:column;gap:14px}
@@ -91,7 +91,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 #log h1{margin:0;min-width:0;font-family:var(--cond);font-size:26px;font-weight:800;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .summary{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:16px 18px;border-radius:18px;background:var(--card);box-shadow:inset 5px 0 0 var(--me)}
 .summary .lbl{font-family:var(--cond);font-size:14px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
-.summary .big{font-family:var(--cond);font-size:48px;font-weight:800;line-height:1;color:var(--me)}
+.summary .big{font-family:var(--cond);font-size:48px;font-weight:800;line-height:1;color:var(--meText)}
 .summary .stats{display:flex;flex-direction:column;align-items:flex-end;font-family:var(--cond);font-size:16px;font-weight:600;color:var(--muted);text-align:right}
 .group{display:flex;flex-direction:column;gap:6px}
 .ghead{display:flex;justify-content:space-between;padding:0 4px;font-family:var(--cond);font-size:15px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
@@ -105,7 +105,7 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .entry.editing{padding-left:10px;gap:8px;box-shadow:inset 0 0 0 2px var(--me)}
 .entry.editing input{width:86px;height:44px;border-radius:10px;border:0;background:var(--field);color:#fff;padding:0 12px;font-family:var(--cond);font-size:22px;font-weight:700}
 .entry.editing .time{flex:1}
-.save{height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:18px;font-weight:700;text-transform:uppercase}
+.save{height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--me);color:var(--onMe);font-family:var(--cond);font-size:18px;font-weight:700;text-transform:uppercase}
 .empty{padding:40px 12px;text-align:center;color:var(--muted);font-size:16px;line-height:1.5}
 
 /* ---------- Hinweise ---------- */
@@ -187,7 +187,7 @@ const CONFIG = {
   SUPABASE_URL: 'https://efdfmbhpxieahvqzlqvt.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_zQZdvEIrrgnwIcqJkVm0zw_5qAYnsrh',   // der "publishable" Key aus Supabase
   NAME: 'Simon',
-  COLOR: '#DA2B44',              // Kirschrot
+  COLOR: '#962637',              // verfaultes Kirschrot
   TABLE: 'simon_logs',          // Einträge
   SETTINGS: 'simon_settings',   // Jahresziel
   DEFAULT_GOAL: 10000,
@@ -410,7 +410,7 @@ function drawChart(s) {
       out += `<line x1="${e.ex.toFixed(1)}" y1="${e.ey.toFixed(1)}" x2="${(e.ex + 14).toFixed(1)}" y2="${e.ly.toFixed(1)}" stroke="${CONFIG.COLOR}" stroke-width="1.5" opacity=".6"/>`
         + `<circle cx="${e.ex.toFixed(1)}" cy="${e.ey.toFixed(1)}" r="4.5" fill="${CONFIG.COLOR}" stroke="#12151C" stroke-width="2"/>`
         + `<circle cx="${(e.ex + 24).toFixed(1)}" cy="${e.ly.toFixed(1)}" r="10" fill="${CONFIG.COLOR}"/>`
-        + `<text x="${(e.ex + 24).toFixed(1)}" y="${(e.ly + 4).toFixed(1)}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="12" font-weight="800" fill="#0B0D12">${esc(CONFIG.NAME[0])}</text>`
+        + `<text x="${(e.ex + 24).toFixed(1)}" y="${(e.ly + 4).toFixed(1)}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="12" font-weight="800" fill="#F2F3F5">${esc(CONFIG.NAME[0])}</text>`
         + `<text x="${(e.ex + 38).toFixed(1)}" y="${(e.ly + 5).toFixed(1)}" font-family="Barlow Condensed, sans-serif" font-size="15" font-weight="700" fill="#F2F3F5">${fmt(e.val)}</text>`;
     } else {
       out += `<line x1="${e.ex.toFixed(1)}" y1="${e.ey.toFixed(1)}" x2="${(e.ex + 14).toFixed(1)}" y2="${e.ly.toFixed(1)}" stroke="#8A8F9C" stroke-width="1.5" opacity=".5"/>`
