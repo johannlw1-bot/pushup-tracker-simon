@@ -21,7 +21,7 @@
 :root{
   --bg:#0B0D12; --card:#12151C; --field:#161A22; --line:#222734;
   --text:#F2F3F5; --muted:#8A8F9C; --dim:#5D6372;
-  --me:#E8304A; --meTint:rgba(232,48,74,.16); --ink:#0B0D12; --danger:#FF8A8A; --good:#5BD68A;
+  --me:#DA2B44; --meTint:rgba(218,43,68,.16); --ink:#0B0D12; --danger:#FF8A8A; --good:#5BD68A;
   --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
   --cond:'Barlow Condensed','Barlow',system-ui,sans-serif;
 }
@@ -63,15 +63,17 @@ input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appear
 .c-gap.minus{color:var(--me)}
 .rowp.flash{animation:flash .8s ease-out}
 @keyframes flash{0%{background:var(--me)}100%{background:var(--meTint)}}
-/* Ziel-Zeile */
-.goal{height:46px;width:100%;margin-top:2px;padding:0 6px 0 17px;border:0;border-top:1px dashed var(--line);border-radius:0 0 12px 12px;background:transparent;color:var(--text);display:flex;align-items:center;gap:8px;text-align:left}
-.goal .g-lbl{font-family:var(--cond);font-size:15px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
-.goal .g-val{flex:1;font-family:var(--cond);font-size:20px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.goal .g-rest{font-family:var(--cond);font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap}
-.goal .g-pen{width:36px;height:36px;border-radius:10px;background:var(--field);display:flex;align-items:center;justify-content:center;color:#C9CCD4;flex-shrink:0}
-form.goal{border-radius:12px;border-top:0;box-shadow:inset 0 0 0 2px var(--me);padding:0 5px 0 17px}
-form.goal input{flex:1;min-width:0;height:36px;border:0;border-radius:10px;background:var(--field);color:#fff;padding:0 12px;font-family:var(--cond);font-size:20px;font-weight:700}
-form.goal input:focus{outline:none}
+/* Ziel (im Verlauf oben rechts) */
+.goalpill{margin-left:auto;height:44px;padding:0 10px 0 12px;border-radius:12px;border:0;background:var(--field);color:var(--text);display:flex;align-items:center;gap:6px;font-family:var(--cond);font-size:18px;font-weight:700;flex-shrink:0}
+.goalpill .gl{font-size:13px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+.goalpill svg{color:#C9CCD4;width:16px;height:16px}
+.goalpill[aria-expanded=true]{box-shadow:inset 0 0 0 2px var(--me)}
+.goalcard{display:flex;flex-direction:column;gap:10px;padding:14px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 2px var(--me)}
+.goalcard .gt{font-family:var(--cond);font-size:14px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+.goalcard .grow{display:flex;gap:8px}
+.goalcard input{flex:1;min-width:0;height:48px;border:0;border-radius:12px;background:var(--field);color:#fff;padding:0 14px;font-family:var(--cond);font-size:24px;font-weight:700}
+.goalcard input:focus{outline:none}
+.goalcard .gh{font-size:14px;color:var(--muted)}
 .quick{flex-shrink:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .quick button{height:58px;border-radius:14px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:24px;font-weight:700;transition:transform .1s}
 .quick button:active,.send:active{transform:scale(.94)}
@@ -81,12 +83,12 @@ form.goal input:focus{outline:none}
 #amount:focus{outline:none}
 #addForm:focus-within{box-shadow:0 0 0 2px var(--me)}
 .send{height:48px;flex-shrink:0;padding:0 16px;border-radius:10px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:20px;font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:6px;transition:transform .1s}
-.gsave{height:36px;padding:0 14px;border-radius:10px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:17px;font-weight:700;text-transform:uppercase;flex-shrink:0}
+.gsave{height:48px;padding:0 18px;border-radius:12px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:20px;font-weight:700;text-transform:uppercase;flex-shrink:0}
 
 /* ---------- Verlauf ---------- */
 #log{min-height:100%;background:var(--bg);padding:calc(14px + var(--st)) 16px calc(32px + var(--sb));display:flex;flex-direction:column;gap:14px}
 #log header{display:flex;align-items:center;gap:12px}
-#log h1{margin:0;font-family:var(--cond);font-size:30px;font-weight:800;text-transform:uppercase}
+#log h1{margin:0;min-width:0;font-family:var(--cond);font-size:26px;font-weight:800;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .summary{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:16px 18px;border-radius:18px;background:var(--card);box-shadow:inset 5px 0 0 var(--me)}
 .summary .lbl{font-family:var(--cond);font-size:14px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
 .summary .big{font-family:var(--cond);font-size:48px;font-weight:800;line-height:1;color:var(--me)}
@@ -112,7 +114,7 @@ form.goal input:focus{outline:none}
 html:not(.home) #toast{top:auto;bottom:calc(28px + var(--sb));transform:translate(-50%,16px)}
 
 @media (max-height:700px){
-  .rowp,.goal{height:40px}.c-tot{font-size:20px}.rowp.me .c-tot{font-size:22px}.quick button,#addForm{height:52px}.send{height:42px}
+  .rowp{height:40px}.c-tot{font-size:20px}.rowp.me .c-tot{font-size:22px}.quick button,#addForm{height:52px}.send{height:42px}
 }
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
@@ -136,9 +138,8 @@ html:not(.home) #toast{top:auto;bottom:calc(28px + var(--sb));transform:translat
   </section>
 
   <section class="board" aria-label="Statistik">
-    <div class="head"><span style="flex:1">Zeitraum</span><span style="width:56px;text-align:right">Soll</span><span style="width:66px;text-align:right">Ist</span><span style="width:52px;text-align:right">±</span></div>
+    <div class="head"><span style="flex:1">Zeitraum</span><span style="width:56px;text-align:right">Plan</span><span style="width:66px;text-align:right">Gemacht</span><span style="width:52px;text-align:right">±</span></div>
     <div id="stats"></div>
-    <div id="goalBox"></div>
   </section>
 
   <div class="quick">
@@ -163,7 +164,9 @@ html:not(.home) #toast{top:auto;bottom:calc(28px + var(--sb));transform:translat
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
     </button>
     <h1 id="logTitle">Mein Verlauf</h1>
+    <button id="goalBtn" class="goalpill" aria-label="Jahresziel ändern"></button>
   </header>
+  <div id="goalBox"></div>
   <div class="summary">
     <div style="display:flex;flex-direction:column">
       <span class="lbl" id="sumLabel">Gesamt 2027</span>
@@ -184,7 +187,7 @@ const CONFIG = {
   SUPABASE_URL: 'https://efdfmbhpxieahvqzlqvt.supabase.co',
   SUPABASE_ANON_KEY: 'sb_publishable_zQZdvEIrrgnwIcqJkVm0zw_5qAYnsrh',   // der "publishable" Key aus Supabase
   NAME: 'Simon',
-  COLOR: '#E8304A',              // Kirschrot
+  COLOR: '#DA2B44',              // Kirschrot
   TABLE: 'simon_logs',          // Einträge
   SETTINGS: 'simon_settings',   // Jahresziel
   DEFAULT_GOAL: 10000,
@@ -439,24 +442,22 @@ function statRow(label, soll, ist, me) {
 const ICON_PEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
 const ICON_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
 
-function renderGoal(s) {
-  if (editingGoal) {
-    if (document.activeElement && document.activeElement.id === 'goalInput') return;   // Tastatur nicht wegspringen lassen
-    $('goalBox').innerHTML = `<form class="goal" id="goalForm">
-      <span class="g-lbl">Jahresziel</span>
-      <label for="goalInput" class="sr">Jahresziel</label>
+function renderGoal() {
+  const b = $('goalBtn');
+  b.innerHTML = `<span class="gl">Ziel</span>${fmt(goal)}${ICON_PEN}`;
+  b.setAttribute('aria-label', `Jahresziel ${fmt(goal)} ändern`);
+  b.setAttribute('aria-expanded', editingGoal ? 'true' : 'false');
+  if (!editingGoal) { $('goalBox').innerHTML = ''; return; }
+  if (document.activeElement && document.activeElement.id === 'goalInput') return;   // Tastatur nicht wegspringen lassen
+  $('goalBox').innerHTML = `<form class="goalcard" id="goalForm">
+    <label for="goalInput" class="gt">Jahresziel 2027</label>
+    <div class="grow">
       <input id="goalInput" type="number" inputmode="numeric" min="1" max="${CONFIG.MAX_GOAL}" value="${goal}" enterkeyhint="done">
       <button type="submit" class="gsave">Speichern</button>
-    </form>`;
-    const inp = $('goalInput'); inp.focus(); inp.select();
-    return;
-  }
-  const rest = Math.max(0, goal - s.total);
-  $('goalBox').innerHTML = `<button class="goal" id="goalBtn" aria-label="Jahresziel ${fmt(goal)} ändern">
-    <span class="g-lbl">Ziel</span>
-    <span class="g-val">${fmt(goal)} <span class="g-rest">· ${rest ? `noch ${fmt(rest)}` : 'geschafft!'}</span></span>
-    <span class="g-pen">${ICON_PEN}</span>
-  </button>`;
+    </div>
+    <span class="gh" id="goalHint">≈ ${fmt(Math.ceil(goal / CONFIG.YEAR_DAYS))} pro Tag</span>
+  </form>`;
+  const inp = $('goalInput'); inp.focus(); inp.select();
 }
 
 function renderHome() {
@@ -465,7 +466,6 @@ function renderHome() {
   $('stats').innerHTML = statRow('Heute', s.sollToday, s.today)
     + statRow('Woche', s.sollWeek, s.week)
     + statRow('Gesamt', s.sollTotal, s.total, true);
-  renderGoal(s);
   drawChart(s);
   return s;
 }
@@ -513,6 +513,7 @@ function renderLog() {
   $('sumAvg').textContent = `Ø ${fmt(Math.round(total / days))} pro Tag`;
   $('sumBest').textContent = `Bester Tag: ${fmt(best)}`;
   $('sumStreak').textContent = `Serie: ${st} ${st === 1 ? 'Tag' : 'Tage'}`;
+  renderGoal();
 
   // Ein gerade offenes Eingabefeld nicht neu aufbauen (sonst springt die Tastatur weg)
   const active = document.activeElement;
@@ -650,10 +651,15 @@ $('addForm').addEventListener('submit', (e) => {
 });
 
 /* ---------- Jahresziel ändern ---------- */
-$('goalBox').addEventListener('click', (e) => {
-  if (!e.target.closest('#goalBtn')) return;
-  editingGoal = true;
-  renderGoal(stats());
+$('goalBtn').addEventListener('click', () => {
+  editingGoal = !editingGoal;
+  if (!editingGoal) document.activeElement && document.activeElement.blur();
+  renderGoal();
+});
+$('goalBox').addEventListener('input', (e) => {
+  if (e.target.id !== 'goalInput') return;
+  const v = Math.round(Number(e.target.value));
+  $('goalHint').textContent = v > 0 ? `≈ ${fmt(Math.ceil(v / CONFIG.YEAR_DAYS))} pro Tag` : 'Bitte eine Zahl eingeben';
 });
 $('goalBox').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -680,14 +686,14 @@ $('goalBox').addEventListener('submit', async (e) => {
 $('goalBox').addEventListener('focusout', () => {
   // Tastatur geschlossen: geänderten Wert speichern, sonst Bearbeiten beenden
   setTimeout(() => {
-    if (!editingGoal || $('goalBox').contains(document.activeElement)) return;
+    if (!editingGoal || $('goalBox').contains(document.activeElement) || document.activeElement === $('goalBtn')) return;
     const inp = $('goalInput'), v = inp && Math.round(Number(inp.value));
     if (v && v !== goal && v <= CONFIG.MAX_GOAL) $('goalForm').requestSubmit();   // z. B. "Fertig" auf der iPhone-Tastatur
-    else { editingGoal = false; renderGoal(stats()); }
+    else { editingGoal = false; renderGoal(); }
   }, 150);
 });
 
-$('openLog').addEventListener('click', () => { editingId = confirmId = null; location.hash = 'verlauf'; });
+$('openLog').addEventListener('click', () => { editingId = confirmId = null; editingGoal = false; location.hash = 'verlauf'; });
 $('closeLog').addEventListener('click', () => { if (location.hash === '#verlauf' && history.length > 1) history.back(); else location.hash = ''; });
 window.addEventListener('hashchange', route);
 
@@ -744,7 +750,7 @@ $('groups').addEventListener('submit', async (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key !== 'Escape') return;
   if (editingId) { editingId = null; renderLog(); }
-  if (editingGoal) { editingGoal = false; document.activeElement && document.activeElement.blur(); renderGoal(stats()); }
+  if (editingGoal) { editingGoal = false; document.activeElement && document.activeElement.blur(); renderGoal(); }
 });
 
 /* ---------- Kein Wischen auf der Startseite ---------- */

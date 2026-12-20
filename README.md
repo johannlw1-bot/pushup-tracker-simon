@@ -6,8 +6,8 @@ Simons eigener Liegestütz-Tracker für 2027.
 
 - Liegestütze mit +10 / +20 / +25 / +50 oder eigener Zahl loggen
 - Diagramm der letzten 14 Tage mit gestrichelter Ziel-Linie
-- Tabelle: Heute, Woche, Gesamt – jeweils Soll, Ist und Vorsprung/Rückstand
-- Jahresziel direkt in der App einstellen (Tippen auf „Ziel“)
+- Tabelle: Heute, Woche, Gesamt – jeweils Plan, Gemacht und Vorsprung/Rückstand
+- Jahresziel im Verlauf oben rechts einstellen
 - Verlauf mit Bearbeiten und Löschen, Serie, Ø pro Tag, bester Tag
 - Bis 31.12.2026 Testphase, ab 1.1.2027 zählt nur 2027
 
