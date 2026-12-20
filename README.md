@@ -11,6 +11,9 @@ Simons eigener Liegestütz-Tracker für 2027.
 - Verlauf mit Bearbeiten und Löschen, Serie, Ø pro Tag, bester Tag
 - Bis 31.12.2026 Testphase, ab 1.1.2027 zählt nur 2027
 
-Am Handy: Link in Safari öffnen → Teilen → „Zum Home-Bildschirm“.
+Am Handy installieren:
+- **Samsung / Android (Chrome):** Link öffnen → Menü ⋮ → „App installieren“ (oder „Zum Startbildschirm hinzufügen“)
+- **Samsung Internet:** Link öffnen → Menü ☰ → „Seite hinzufügen zu“ → „Startbildschirm“
+- **iPhone (Safari):** Teilen → „Zum Home-Bildschirm“
 
 Daten: Supabase (Tabellen `simon_logs` und `simon_settings`), getrennt von der Challenge.
