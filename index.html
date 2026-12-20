@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B0D12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Push Ups">
+<title>Push Up Challenge 2027 · Simon</title>
+<meta name="claude:search" content="Simon's personal push-up tracker for 2027. He logs push-ups with quick buttons or a number field, sees his cumulative total against a dashed yearly-goal pace line, and a table of today, this week and the year with target and difference. A history view lists every log by day with edit and delete. Also known as a push-up tracker, workout log or fitness goal app.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0B0D12; --card:#12151C; --field:#161A22; --line:#222734;
+  --text:#F2F3F5; --muted:#8A8F9C; --dim:#5D6372;
+  --me:#E8304A; --meTint:rgba(232,48,74,.16); --ink:#0B0D12; --danger:#FF8A8A; --good:#5BD68A;
+  --st:env(safe-area-inset-top,0px); --sb:env(safe-area-inset-bottom,0px);
+  --cond:'Barlow Condensed','Barlow',system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overscroll-behavior:none;-webkit-text-size-adjust:100%;background:var(--bg);font-family:Barlow,system-ui,-apple-system,sans-serif;color:var(--text)}
+html.lock,html.lock body{overflow:hidden}
+html.lock body{position:fixed;inset:0;width:100%}
+button,input{font-family:inherit}
+button{cursor:pointer;touch-action:manipulation}
+.hidden{display:none!important}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+input[type=number]{-moz-appearance:textfield}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+:focus-visible{outline:3px solid var(--text);outline-offset:2px}
+
+/* ---------- Startseite ---------- */
+#home{position:fixed;inset:0;touch-action:none;display:flex;flex-direction:column;gap:12px;padding:calc(10px + var(--st)) 16px calc(22px + var(--sb));background:var(--bg);overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 4px;flex-shrink:0}
+.topbar span b{font-weight:700;color:var(--me)}
+.topbar span{min-width:0;overflow:hidden;text-overflow:ellipsis;font-family:var(--cond);font-size:15px;font-weight:700;letter-spacing:.3px;color:var(--muted);white-space:nowrap;text-transform:uppercase}
+.iconbtn,.back{width:44px;height:44px;border-radius:12px;border:0;background:var(--field);color:var(--text);display:flex;align-items:center;justify-content:center;position:relative;flex-shrink:0}
+.status{position:absolute;top:8px;right:8px;width:8px;height:8px;border-radius:4px;background:#FF5A5A;display:none}
+.status.off{display:block}
+.chartcard{flex:1 1 auto;min-height:120px;background:var(--card);border-radius:18px;padding:12px 8px 6px 10px;display:flex}
+#chart{flex:1;min-width:0;display:block}
+.board{flex-shrink:0;background:var(--card);border-radius:18px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.board .head,.rowp{display:flex;align-items:center;gap:8px}
+.board .head{padding:2px 12px 4px 17px;font-family:var(--cond);font-size:13px;font-weight:600;color:var(--dim);letter-spacing:.5px;text-transform:uppercase}
+.rowp{height:46px;padding:0 12px 0 17px;border-radius:12px}
+.rowp.me{background:var(--meTint);padding-left:0}
+.rowp .bar{width:5px;align-self:stretch;border-radius:3px;background:var(--me);margin-right:12px}
+.c-name{flex:1;min-width:0;font-family:var(--cond);font-size:20px;font-weight:600;letter-spacing:.3px;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowp.me .c-name{font-weight:700}
+.c-soll{width:56px;text-align:right;font-family:var(--cond);font-size:15px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.c-tot{width:66px;text-align:right;font-family:var(--cond);font-size:22px;font-weight:700;font-variant-numeric:tabular-nums}
+.rowp.me .c-tot{font-size:26px}
+.c-gap{width:52px;text-align:right;font-family:var(--cond);font-size:16px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.c-gap.plus{color:var(--good)}
+.c-gap.minus{color:var(--me)}
+.rowp.flash{animation:flash .8s ease-out}
+@keyframes flash{0%{background:var(--me)}100%{background:var(--meTint)}}
+/* Ziel-Zeile */
+.goal{height:46px;width:100%;margin-top:2px;padding:0 6px 0 17px;border:0;border-top:1px dashed var(--line);border-radius:0 0 12px 12px;background:transparent;color:var(--text);display:flex;align-items:center;gap:8px;text-align:left}
+.goal .g-lbl{font-family:var(--cond);font-size:15px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+.goal .g-val{flex:1;font-family:var(--cond);font-size:20px;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.goal .g-rest{font-family:var(--cond);font-size:15px;font-weight:600;color:var(--muted);white-space:nowrap}
+.goal .g-pen{width:36px;height:36px;border-radius:10px;background:var(--field);display:flex;align-items:center;justify-content:center;color:#C9CCD4;flex-shrink:0}
+form.goal{border-radius:12px;border-top:0;box-shadow:inset 0 0 0 2px var(--me);padding:0 5px 0 17px}
+form.goal input{flex:1;min-width:0;height:36px;border:0;border-radius:10px;background:var(--field);color:#fff;padding:0 12px;font-family:var(--cond);font-size:20px;font-weight:700}
+form.goal input:focus{outline:none}
+.quick{flex-shrink:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.quick button{height:58px;border-radius:14px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:24px;font-weight:700;transition:transform .1s}
+.quick button:active,.send:active{transform:scale(.94)}
+#addForm{flex-shrink:0;display:flex;align-items:center;height:58px;padding:5px 5px 5px 18px;border-radius:14px;background:var(--field)}
+#amount{flex:1;min-width:0;height:48px;border:0;background:transparent;color:#fff;font-size:18px;font-weight:600}
+#amount::placeholder{color:#FFFFFF80}
+#amount:focus{outline:none}
+#addForm:focus-within{box-shadow:0 0 0 2px var(--me)}
+.send{height:48px;flex-shrink:0;padding:0 16px;border-radius:10px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:20px;font-weight:700;text-transform:uppercase;display:flex;align-items:center;gap:6px;transition:transform .1s}
+.gsave{height:36px;padding:0 14px;border-radius:10px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:17px;font-weight:700;text-transform:uppercase;flex-shrink:0}
+
+/* ---------- Verlauf ---------- */
+#log{min-height:100%;background:var(--bg);padding:calc(14px + var(--st)) 16px calc(32px + var(--sb));display:flex;flex-direction:column;gap:14px}
+#log header{display:flex;align-items:center;gap:12px}
+#log h1{margin:0;font-family:var(--cond);font-size:30px;font-weight:800;text-transform:uppercase}
+.summary{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;padding:16px 18px;border-radius:18px;background:var(--card);box-shadow:inset 5px 0 0 var(--me)}
+.summary .lbl{font-family:var(--cond);font-size:14px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+.summary .big{font-family:var(--cond);font-size:48px;font-weight:800;line-height:1;color:var(--me)}
+.summary .stats{display:flex;flex-direction:column;align-items:flex-end;font-family:var(--cond);font-size:16px;font-weight:600;color:var(--muted);text-align:right}
+.group{display:flex;flex-direction:column;gap:6px}
+.ghead{display:flex;justify-content:space-between;padding:0 4px;font-family:var(--cond);font-size:15px;font-weight:600;letter-spacing:.5px;color:var(--muted);text-transform:uppercase}
+.entry{display:flex;align-items:center;gap:4px;min-height:54px;padding:5px 6px 5px 16px;border-radius:14px;background:var(--card)}
+.entry .amt{flex:1;font-family:var(--cond);font-size:24px;font-weight:700}
+.entry .time{font-family:Barlow,sans-serif;font-size:14px;font-weight:500;color:var(--muted)}
+.entry.saving{opacity:.55}
+.icon{width:44px;height:44px;border:0;border-radius:12px;background:transparent;color:#C9CCD4;display:flex;align-items:center;justify-content:center}
+.icon.del{color:var(--danger)}
+.confirm{height:44px;padding:0 14px;border-radius:10px;border:0;background:var(--danger);color:#2A0505;font-family:var(--cond);font-size:18px;font-weight:700}
+.entry.editing{padding-left:10px;gap:8px;box-shadow:inset 0 0 0 2px var(--me)}
+.entry.editing input{width:86px;height:44px;border-radius:10px;border:0;background:var(--field);color:#fff;padding:0 12px;font-family:var(--cond);font-size:22px;font-weight:700}
+.entry.editing .time{flex:1}
+.save{height:44px;padding:0 16px;border-radius:10px;border:0;background:var(--me);color:var(--ink);font-family:var(--cond);font-size:18px;font-weight:700;text-transform:uppercase}
+.empty{padding:40px 12px;text-align:center;color:var(--muted);font-size:16px;line-height:1.5}
+
+/* ---------- Hinweise ---------- */
+#toast{position:fixed;left:50%;top:calc(70px + var(--st));transform:translate(-50%,-16px);opacity:0;pointer-events:none;max-width:calc(100% - 40px);padding:12px 18px;border-radius:12px;background:var(--text);color:var(--ink);font-family:var(--cond);font-size:20px;font-weight:700;box-shadow:0 8px 30px rgba(0,0,0,.4);transition:opacity .2s,transform .2s;z-index:10;text-align:center;text-transform:uppercase;white-space:nowrap}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+html:not(.home) #toast{top:auto;bottom:calc(28px + var(--sb));transform:translate(-50%,16px)}
+
+@media (max-height:700px){
+  .rowp,.goal{height:40px}.c-tot{font-size:20px}.rowp.me .c-tot{font-size:22px}.quick button,#addForm{height:52px}.send{height:42px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+
+<!-- Startseite -->
+<main id="home" class="hidden">
+  <div class="topbar">
+    <span id="dayLabel">Push Up Challenge 2027</span>
+    <button id="openLog" class="iconbtn" aria-label="Verlauf öffnen">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+      <span class="status" id="status" title="Keine Verbindung"></span>
+    </button>
+  </div>
+
+  <section class="chartcard" aria-label="Verlauf der letzten 14 Tage gegen das Ziel">
+    <svg id="chart" role="img" aria-label="Gesamtstand der letzten 14 Tage"></svg>
+  </section>
+
+  <section class="board" aria-label="Statistik">
+    <div class="head"><span style="flex:1">Zeitraum</span><span style="width:56px;text-align:right">Soll</span><span style="width:66px;text-align:right">Ist</span><span style="width:52px;text-align:right">±</span></div>
+    <div id="stats"></div>
+    <div id="goalBox"></div>
+  </section>
+
+  <div class="quick">
+    <button data-add="10">+10</button>
+    <button data-add="20">+20</button>
+    <button data-add="25">+25</button>
+    <button data-add="50">+50</button>
+  </div>
+  <form id="addForm" autocomplete="off">
+    <label for="amount" class="sr">Eigene Anzahl</label>
+    <input id="amount" type="number" inputmode="numeric" min="1" max="500" placeholder="Eigene Anzahl" enterkeyhint="send">
+    <button type="submit" class="send">Senden
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </form>
+</main>
+
+<!-- Verlauf -->
+<section id="log" class="hidden" aria-labelledby="logTitle">
+  <header>
+    <button class="back" id="closeLog" aria-label="Zurück zur Startseite">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+    </button>
+    <h1 id="logTitle">Mein Verlauf</h1>
+  </header>
+  <div class="summary">
+    <div style="display:flex;flex-direction:column">
+      <span class="lbl" id="sumLabel">Gesamt 2027</span>
+      <span class="big" id="sumTotal">0</span>
+    </div>
+    <div class="stats"><span id="sumAvg">Ø 0 pro Tag</span><span id="sumBest">Bester Tag: 0</span><span id="sumStreak">Serie: 0 Tage</span></div>
+  </div>
+  <div id="groups"></div>
+</section>
+
+<div id="toast"></div>
+
+<script type="module">
+/* =========================================================
+   EINSTELLUNGEN
+   ========================================================= */
+const CONFIG = {
+  SUPABASE_URL: 'https://efdfmbhpxieahvqzlqvt.supabase.co',
+  SUPABASE_ANON_KEY: 'sb_publishable_zQZdvEIrrgnwIcqJkVm0zw_5qAYnsrh',   // der "publishable" Key aus Supabase
+  NAME: 'Simon',
+  COLOR: '#E8304A',              // Kirschrot
+  TABLE: 'simon_logs',          // Einträge
+  SETTINGS: 'simon_settings',   // Jahresziel
+  DEFAULT_GOAL: 10000,
+  MAX_GOAL: 1000000,
+  START: new Date(2027, 0, 1),   // 1. Jänner 2027, 00:00
+  END:   new Date(2028, 0, 1),   // 1. Jänner 2028, 00:00
+  YEAR_DAYS: 365,
+  MAX_PER_ENTRY: 500,
+};
+
+/* ---------- Helfer ---------- */
+const $ = (id) => document.getElementById(id);
+const fmt = (n) => Math.round(n).toLocaleString('de-DE');
+const DAY = 86400000;
+const dayKey = (d) => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const startOfDay = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const signed = (n) => (n === 0 ? '±0' : (n > 0 ? '+' : '−') + fmt(Math.abs(n)));
+
+let toastTimer;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function buzz() { try { navigator.vibrate && navigator.vibrate(15); } catch (e) {} }
+function store(k, v) { try { v === undefined ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} }
+function load(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+
+/* ---------- Datenspeicher ---------- */
+const useSupabase = !!(CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && CONFIG.SUPABASE_ANON_KEY !== 'HIER' + '_KEY_EINFUEGEN');
+let api;
+
+if (useSupabase) {
+  let sbPromise = null;
+  const client = () => sbPromise || (sbPromise = import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm')
+    .then(({ createClient }) => createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY))
+    .catch((e) => { sbPromise = null; throw e; }));
+  let channel = null;
+  api = {
+    async all() {
+      const sb = await client();
+      let rows = [], from = 0;
+      for (;;) {
+        const { data, error } = await sb.from(CONFIG.TABLE).select('id,amount,created_at')
+          .order('created_at', { ascending: true }).order('id', { ascending: true }).range(from, from + 999);
+        if (error) throw error;
+        rows = rows.concat(data);
+        if (data.length < 1000) break;
+        from += 1000;
+      }
+      return rows;
+    },
+    async add(amount, id, created_at) {
+      const sb = await client();
+      const { data, error } = await sb.from(CONFIG.TABLE).insert({ id, amount, created_at }).select().single();
+      if (error) throw error;
+      return data;
+    },
+    async update(id, amount) {
+      const sb = await client();
+      const { error } = await sb.from(CONFIG.TABLE).update({ amount }).eq('id', id);
+      if (error) throw error;
+    },
+    async remove(id) {
+      const sb = await client();
+      const { error } = await sb.from(CONFIG.TABLE).delete().eq('id', id);
+      if (error) throw error;
+    },
+    async getGoal() {
+      const sb = await client();
+      const { data, error } = await sb.from(CONFIG.SETTINGS).select('value').eq('key', 'goal').maybeSingle();
+      if (error) throw error;
+      return data ? data.value : null;
+    },
+    async setGoal(value) {
+      const sb = await client();
+      const { error } = await sb.from(CONFIG.SETTINGS).upsert({ key: 'goal', value });
+      if (error) throw error;
+    },
+    live(onChange, onStatus) {
+      client().then((sb) => {
+        if (channel) sb.removeChannel(channel);
+        channel = sb.channel('simon-live')
+          .on('postgres_changes', { event: '*', schema: 'public', table: CONFIG.TABLE }, onChange)
+          .subscribe((status) => onStatus(status));
+      }).catch(() => onStatus('ERROR'));
+    },
+  };
+} else {
+  // Demo: alles nur lokal auf diesem Gerät
+  const KEY = 'simon_demo_logs', GKEY = 'simon_demo_goal';
+  const read = () => { try { return JSON.parse(load(KEY) || '[]'); } catch (e) { return []; } };
+  const write = (rows) => store(KEY, JSON.stringify(rows));
+  api = {
+    async all() { return read(); },
+    async add(amount, id, created_at) { const row = { id, amount, created_at }; write([...read(), row]); return row; },
+    async update(id, amount) { write(read().map((r) => (r.id === id ? { ...r, amount } : r))); },
+    async remove(id) { write(read().filter((r) => r.id !== id)); },
+    async getGoal() { const g = Number(load(GKEY)); return g || null; },
+    async setGoal(value) { store(GKEY, String(value)); },
+    live(onChange, onStatus) { onStatus('SUBSCRIBED'); },
+  };
+}
+
+/* ---------- Zustand ----------
+   serverLogs   = letzter Stand vom Server
+   pendingAdds  = eigene Einträge, die noch gespeichert werden
+   pendingDel   = Einträge, die gerade gelöscht werden
+   pendingEdit  = Einträge, die gerade geändert werden
+   So kann ein Neuladen nie einen frischen Eintrag "verschlucken". */
+let serverLogs = [];
+const pendingAdds = new Map();
+const pendingDel = new Set();
+const pendingEdit = new Map();
+let editingId = null;
+let confirmId = null, confirmTimer;
+let goal = Number(load('simon_goal')) || CONFIG.DEFAULT_GOAL;
+let goalPending = null;        // Ziel wird gerade gespeichert
+let editingGoal = false;
+
+function logs() {
+  const out = [];
+  for (const l of serverLogs) {
+    if (pendingDel.has(l.id)) continue;
+    out.push(pendingEdit.has(l.id) ? { ...l, amount: pendingEdit.get(l.id) } : l);
+  }
+  for (const l of pendingAdds.values()) if (!out.some((x) => x.id === l.id)) out.push(l);
+  return out.sort((a, b) => a.created_at.localeCompare(b.created_at));
+}
+function counted() {
+  const all = logs();
+  if (new Date() < CONFIG.START) return all;   // Aufwärmrunde vor dem Start: alles zählt
+  return all.filter((l) => { const d = new Date(l.created_at); return d >= CONFIG.START && d < CONFIG.END; });
+}
+
+/* ---------- Ziel-Tempo ----------
+   Ab 2027: Ziel / 365 pro Tag, gerechnet ab 1. Jänner.
+   In der Aufwärmrunde: dasselbe Tempo, gerechnet ab dem Tag des ersten Eintrags. */
+const perDay = () => goal / CONFIG.YEAR_DAYS;
+function paceStart() {
+  if (new Date() >= CONFIG.START) return CONFIG.START;
+  const all = counted();
+  return all.length ? startOfDay(new Date(all[0].created_at)) : startOfDay(new Date());
+}
+function sollAt(t) {   // Soll-Stand zum Zeitpunkt t (Tagesgrenze)
+  const days = Math.max(0, Math.round((t - paceStart()) / DAY));
+  return Math.min(goal, perDay() * days);
+}
+
+function stats() {
+  const now = new Date(), today = startOfDay(now), tomorrow = addDays(today, 1);
+  const monday = addDays(today, -((today.getDay() + 6) % 7));
+  const s = { total: 0, today: 0, week: 0 };
+  counted().forEach((l) => {
+    const d = new Date(l.created_at);
+    s.total += l.amount;
+    if (d >= today) s.today += l.amount;
+    if (d >= monday) s.week += l.amount;
+  });
+  const from = paceStart();
+  s.sollTotal = sollAt(tomorrow);
+  s.sollToday = sollAt(tomorrow) - sollAt(today > from ? today : from);
+  s.sollWeek = sollAt(tomorrow) - sollAt(monday > from ? monday : from);
+  return s;
+}
+
+/* ---------- Anzeige: Startseite ---------- */
+function countdown() {
+  const now = new Date();
+  if (now < CONFIG.START) {
+    const days = Math.ceil((CONFIG.START - startOfDay(now)) / DAY);
+    return days === 1 ? 'startet morgen' : `startet in ${days} Tagen`;
+  }
+  if (now >= CONFIG.END) return 'beendet';
+  return `Tag ${Math.floor((startOfDay(now) - CONFIG.START) / DAY) + 1}`;
+}
+
+/* ---------- Diagramm: Gesamtstand der letzten 14 Tage + Ziel-Linie ---------- */
+function series() {
+  const today = startOfDay(new Date()), first = addDays(today, -13);
+  // Punkt 0 = Stand vor 14 Tagen, danach je ein Punkt pro Tagesende bis heute
+  const n = 15, ends = [];
+  for (let i = 0; i < n; i++) ends.push(addDays(first, i));
+  const me = ends.map(() => 0);
+  for (const l of counted()) {
+    const t = new Date(l.created_at);
+    for (let i = 0; i < n; i++) if (t < ends[i]) me[i] += l.amount;
+  }
+  return { n, me, soll: ends.map(sollAt) };
+}
+function drawChart(s) {
+  const svg = $('chart');
+  const W = svg.clientWidth, H = svg.clientHeight;
+  if (!W || !H) return;
+  const ser = series(), N = ser.n;
+  const max = Math.max(10, ser.me[N - 1], ser.soll[N - 1]);
+  const L = 6, R = 74, T = 12, B = 22, w = W - L - R, h = H - T - B;
+  const x = (i) => L + (i * w) / (N - 1);
+  const y = (v) => T + h - (v / (max * 1.05)) * h;
+  const path = (arr) => 'M' + arr.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' L');
+  let out = '';
+  for (const f of [0, 0.5, 1]) out += `<line x1="${L}" y1="${(T + h * f).toFixed(1)}" x2="${L + w}" y2="${(T + h * f).toFixed(1)}" stroke="#222734" stroke-width="1" stroke-dasharray="2 5"/>`;
+  // Ziel-Linie (gestrichelt) unter der eigenen Linie
+  out += `<path d="${path(ser.soll)}" fill="none" stroke="#8A8F9C" stroke-width="2" stroke-dasharray="6 6" stroke-linecap="round"/>`;
+  out += `<path d="${path(ser.me)}" fill="none" stroke="${CONFIG.COLOR}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`;
+  // Beschriftungen am Linienende, ohne Überlappung
+  const ends = [
+    { k: 'soll', ex: x(N - 1), ey: y(ser.soll[N - 1]), val: s.sollTotal },
+    { k: 'me', ex: x(N - 1), ey: y(ser.me[N - 1]), val: s.total },
+  ].sort((a, b) => a.ey - b.ey);
+  let prev = -99;
+  for (const e of ends) { e.ly = Math.min(Math.max(e.ey, prev + 22), T + h + 6); prev = e.ly; }
+  if (ends[0].ly > ends[1].ly - 22) ends[0].ly = ends[1].ly - 22;
+  for (const e of ends) {
+    if (e.k === 'me') {
+      out += `<line x1="${e.ex.toFixed(1)}" y1="${e.ey.toFixed(1)}" x2="${(e.ex + 14).toFixed(1)}" y2="${e.ly.toFixed(1)}" stroke="${CONFIG.COLOR}" stroke-width="1.5" opacity=".6"/>`
+        + `<circle cx="${e.ex.toFixed(1)}" cy="${e.ey.toFixed(1)}" r="4.5" fill="${CONFIG.COLOR}" stroke="#12151C" stroke-width="2"/>`
+        + `<circle cx="${(e.ex + 24).toFixed(1)}" cy="${e.ly.toFixed(1)}" r="10" fill="${CONFIG.COLOR}"/>`
+        + `<text x="${(e.ex + 24).toFixed(1)}" y="${(e.ly + 4).toFixed(1)}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="12" font-weight="800" fill="#0B0D12">${esc(CONFIG.NAME[0])}</text>`
+        + `<text x="${(e.ex + 38).toFixed(1)}" y="${(e.ly + 5).toFixed(1)}" font-family="Barlow Condensed, sans-serif" font-size="15" font-weight="700" fill="#F2F3F5">${fmt(e.val)}</text>`;
+    } else {
+      out += `<line x1="${e.ex.toFixed(1)}" y1="${e.ey.toFixed(1)}" x2="${(e.ex + 14).toFixed(1)}" y2="${e.ly.toFixed(1)}" stroke="#8A8F9C" stroke-width="1.5" opacity=".5"/>`
+        + `<circle cx="${e.ex.toFixed(1)}" cy="${e.ey.toFixed(1)}" r="3.5" fill="#12151C" stroke="#8A8F9C" stroke-width="2"/>`
+        + `<circle cx="${(e.ex + 24).toFixed(1)}" cy="${e.ly.toFixed(1)}" r="9" fill="none" stroke="#8A8F9C" stroke-width="1.5" stroke-dasharray="3 2"/>`
+        + `<text x="${(e.ex + 24).toFixed(1)}" y="${(e.ly + 4).toFixed(1)}" text-anchor="middle" font-family="Barlow Condensed, sans-serif" font-size="11" font-weight="800" fill="#8A8F9C">Z</text>`
+        + `<text x="${(e.ex + 38).toFixed(1)}" y="${(e.ly + 5).toFixed(1)}" font-family="Barlow Condensed, sans-serif" font-size="15" font-weight="700" fill="#8A8F9C">${fmt(e.val)}</text>`;
+    }
+  }
+  out += `<text x="${L}" y="${H - 4}" font-family="Barlow, sans-serif" font-size="11" fill="#5D6372">vor 14 Tagen</text>`
+    + `<text x="${L + w}" y="${H - 4}" text-anchor="end" font-family="Barlow, sans-serif" font-size="11" fill="#5D6372">heute</text>`;
+  svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+  svg.setAttribute('aria-label', `Gesamtstand ${fmt(s.total)}, Soll laut Ziel ${fmt(s.sollTotal)}`);
+  svg.innerHTML = out;
+}
+const chartObserver = new ResizeObserver(() => { if (currentView === 'home') drawChart(stats()); });
+chartObserver.observe($('chart'));
+
+function statRow(label, soll, ist, me) {
+  const d = Math.round(ist - soll);
+  return `<div class="rowp${me ? ' me' : ''}">
+    ${me ? '<span class="bar"></span>' : ''}
+    <span class="c-name">${label}</span>
+    <span class="c-soll">${fmt(soll)}</span>
+    <span class="c-tot">${fmt(ist)}</span>
+    <span class="c-gap ${d > 0 ? 'plus' : d < 0 ? 'minus' : ''}">${signed(d)}</span>
+  </div>`;
+}
+const ICON_PEN = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/></svg>';
+const ICON_TRASH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>';
+
+function renderGoal(s) {
+  if (editingGoal) {
+    if (document.activeElement && document.activeElement.id === 'goalInput') return;   // Tastatur nicht wegspringen lassen
+    $('goalBox').innerHTML = `<form class="goal" id="goalForm">
+      <span class="g-lbl">Jahresziel</span>
+      <label for="goalInput" class="sr">Jahresziel</label>
+      <input id="goalInput" type="number" inputmode="numeric" min="1" max="${CONFIG.MAX_GOAL}" value="${goal}" enterkeyhint="done">
+      <button type="submit" class="gsave">Speichern</button>
+    </form>`;
+    const inp = $('goalInput'); inp.focus(); inp.select();
+    return;
+  }
+  const rest = Math.max(0, goal - s.total);
+  $('goalBox').innerHTML = `<button class="goal" id="goalBtn" aria-label="Jahresziel ${fmt(goal)} ändern">
+    <span class="g-lbl">Ziel</span>
+    <span class="g-val">${fmt(goal)} <span class="g-rest">· ${rest ? `noch ${fmt(rest)}` : 'geschafft!'}</span></span>
+    <span class="g-pen">${ICON_PEN}</span>
+  </button>`;
+}
+
+function renderHome() {
+  const s = stats();
+  $('dayLabel').innerHTML = `Push Up Challenge 2027 <b>· ${esc(countdown())}</b>`;
+  $('stats').innerHTML = statRow('Heute', s.sollToday, s.today)
+    + statRow('Woche', s.sollWeek, s.week)
+    + statRow('Gesamt', s.sollTotal, s.total, true);
+  renderGoal(s);
+  drawChart(s);
+  return s;
+}
+
+/* ---------- Anzeige: Verlauf ---------- */
+function groupTitle(key) {
+  const today = startOfDay(new Date());
+  const [y, m, d] = key.split('-').map(Number);
+  const day = new Date(y, m - 1, d);
+  const diff = Math.round((today - day) / DAY);
+  const label = day.toLocaleDateString('de-AT', { weekday: 'short', day: 'numeric', month: 'long' }).replace('.,', ',');
+  if (diff === 0) return 'Heute · ' + label;
+  if (diff === 1) return 'Gestern';
+  return label;
+}
+function streak(byDay) {
+  // Tage in Folge mit Eintrag, bis heute (oder bis gestern, wenn heute noch nichts geloggt ist)
+  let d = startOfDay(new Date());
+  if (!byDay.has(dayKey(d))) d = addDays(d, -1);
+  let n = 0;
+  while (byDay.has(dayKey(d))) { n++; d = addDays(d, -1); }
+  return n;
+}
+
+function renderLog() {
+  const mine = counted();
+  const total = mine.reduce((s, l) => s + l.amount, 0);
+  const byDay = new Map();
+  mine.forEach((l) => {
+    const k = dayKey(new Date(l.created_at));
+    if (!byDay.has(k)) byDay.set(k, []);
+    byDay.get(k).push(l);
+  });
+  const now = new Date();
+  const first = now < CONFIG.START
+    ? (mine.length ? startOfDay(new Date(mine[0].created_at)) : startOfDay(now))
+    : CONFIG.START;
+  const days = Math.max(1, Math.floor((startOfDay(now) - first) / DAY) + 1);
+  let best = 0;
+  byDay.forEach((rows) => { best = Math.max(best, rows.reduce((s, l) => s + l.amount, 0)); });
+  const st = streak(byDay);
+
+  $('sumLabel').textContent = now < CONFIG.START ? 'Gesamt bis jetzt' : 'Gesamt 2027';
+  $('sumTotal').textContent = fmt(total);
+  $('sumAvg').textContent = `Ø ${fmt(Math.round(total / days))} pro Tag`;
+  $('sumBest').textContent = `Bester Tag: ${fmt(best)}`;
+  $('sumStreak').textContent = `Serie: ${st} ${st === 1 ? 'Tag' : 'Tage'}`;
+
+  // Ein gerade offenes Eingabefeld nicht neu aufbauen (sonst springt die Tastatur weg)
+  const active = document.activeElement;
+  if (editingId && active && active.closest && active.closest('.entry.editing')) return;
+
+  const keys = [...byDay.keys()].sort().reverse();
+  if (!keys.length) {
+    $('groups').innerHTML = '<div class="empty">Noch nichts geloggt.<br>Zeit für die ersten Liegestütze.</div>';
+    return;
+  }
+  $('groups').innerHTML = keys.map((k) => {
+    const rows = byDay.get(k).slice().sort((a, b) => b.created_at.localeCompare(a.created_at));
+    const sum = rows.reduce((s, l) => s + l.amount, 0);
+    return `<div class="group">
+      <div class="ghead"><span>${esc(groupTitle(k))}</span><span>${fmt(sum)}</span></div>
+      ${rows.map(entryHtml).join('')}
+    </div>`;
+  }).join('<div style="height:12px"></div>');
+
+  const edit = document.querySelector('.entry.editing input');
+  if (edit) { edit.focus(); edit.select(); }
+}
+function entryHtml(l) {
+  const time = new Date(l.created_at).toLocaleTimeString('de-AT', { hour: '2-digit', minute: '2-digit' });
+  const id = esc(l.id);
+  const saving = pendingAdds.has(l.id) || pendingEdit.has(l.id);
+  if (l.id === editingId) {
+    return `<form class="entry editing" data-edit="${id}">
+      <label for="e-${id}" class="sr">Anzahl bearbeiten</label>
+      <input id="e-${id}" type="number" inputmode="numeric" min="1" max="${CONFIG.MAX_PER_ENTRY}" value="${l.amount}">
+      <span class="time">${time}</span>
+      <button type="submit" class="save">Speichern</button>
+    </form>`;
+  }
+  const del = l.id === confirmId
+    ? `<button class="confirm" data-act="del" data-id="${id}">Löschen?</button>`
+    : `<button class="icon del" data-act="del" data-id="${id}" aria-label="Eintrag +${l.amount} löschen">${ICON_TRASH}</button>`;
+  return `<div class="entry${saving ? ' saving' : ''}">
+    <span class="amt">+${fmt(l.amount)} <span class="time">· ${time}${saving ? ' · speichert …' : ''}</span></span>
+    <button class="icon" data-act="edit" data-id="${id}" aria-label="Eintrag +${l.amount} bearbeiten">${ICON_PEN}</button>
+    ${del}
+  </div>`;
+}
+
+/* ---------- Ansichten ---------- */
+let currentView = null;
+function show(view) {
+  currentView = view;
+  const root = document.documentElement;
+  root.classList.toggle('lock', view !== 'log');
+  root.classList.toggle('home', view === 'home');
+  ['home', 'log'].forEach((v) => $(v).classList.toggle('hidden', v !== view));
+  if (view === 'home') { renderHome(); window.scrollTo(0, 0); }
+  if (view === 'log') { window.scrollTo(0, 0); renderLog(); }
+}
+function route() { show(location.hash === '#verlauf' ? 'log' : 'home'); }
+function render() {
+  if (currentView === 'home') renderHome();
+  if (currentView === 'log') renderLog();
+}
+
+/* ---------- Daten laden ----------
+   Startet ein Speichern, während gerade geladen wird, wird das Ergebnis
+   verworfen und neu geladen – so kann kein veralteter Stand gewinnen. */
+let loading = false, again = false, mutations = 0, failedLoads = 0;
+async function refresh() {
+  if (loading) { again = true; return; }
+  loading = true;
+  const startedAt = mutations;
+  try {
+    const [rows, g] = await Promise.all([api.all(), api.getGoal().catch(() => null)]);
+    if (g && goalPending === null) { goal = g; store('simon_goal', String(g)); }
+    if (mutations !== startedAt) again = true;   // inzwischen wurde etwas gespeichert: neu laden
+    else { serverLogs = rows.map((r) => ({ ...r, person: 'simon' })); failedLoads = 0; $('status').classList.remove('off'); render(); }
+  } catch (e) {
+    console.error(e);
+    if (++failedLoads === 2) toast('Keine Verbindung – Stand evtl. nicht aktuell');
+    $('status').classList.add('off');
+  } finally {
+    loading = false;
+    if (again) { again = false; refresh(); }
+  }
+}
+function newId() {
+  if (crypto.randomUUID) return crypto.randomUUID();
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16);
+  });
+}
+
+/* ---------- Aktionen ---------- */
+function addLog(amount) {
+  amount = Math.round(Number(amount));
+  if (!amount || amount < 1) { toast('Bitte eine Zahl eingeben'); return false; }
+  if (amount > CONFIG.MAX_PER_ENTRY) { toast(`Maximal ${CONFIG.MAX_PER_ENTRY} pro Eintrag`); return false; }
+  const before = stats();
+  const entry = { id: newId(), person: 'simon', amount, created_at: new Date().toISOString() };
+  pendingAdds.set(entry.id, entry);
+  render();
+  const after = stats();
+  buzz();
+  const row = document.querySelector('.rowp.me');
+  if (row) { row.classList.remove('flash'); void row.offsetWidth; row.classList.add('flash'); }
+  if (before.total < goal && after.total >= goal) toast('Jahresziel geschafft!');
+  else if (before.total < before.sollTotal && after.total >= after.sollTotal) toast('Wieder im Plan!');
+  else if (before.today < before.sollToday && after.today >= after.sollToday) toast('Tagesziel geschafft!');
+  else toast(`+${fmt(amount)} geloggt`);
+  save(entry);
+  return true;
+}
+async function save(entry, tries = 0) {
+  try {
+    const row = await api.add(entry.amount, entry.id, entry.created_at);
+    if (!serverLogs.some((l) => l.id === row.id)) serverLogs = [...serverLogs, { ...row, person: 'simon' }];
+    pendingAdds.delete(entry.id);
+    mutations++;
+    render();
+  } catch (e) {
+    // Schon gespeichert (z. B. Antwort verloren gegangen)? Dann ist alles gut.
+    if (e && e.code === '23505') { pendingAdds.delete(entry.id); mutations++; refresh(); return; }
+    if (tries < 3) { setTimeout(() => save(entry, tries + 1), 1500 * (tries + 1)); return; }
+    console.error(e);
+    pendingAdds.delete(entry.id);
+    render();
+    toast(`+${fmt(entry.amount)} nicht gespeichert – keine Verbindung`);
+  }
+}
+
+document.querySelectorAll('[data-add]').forEach((b) => b.addEventListener('click', () => addLog(b.dataset.add)));
+
+$('addForm').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const inp = $('amount');
+  if (addLog(inp.value)) { inp.value = ''; document.activeElement && document.activeElement.blur(); }
+});
+
+/* ---------- Jahresziel ändern ---------- */
+$('goalBox').addEventListener('click', (e) => {
+  if (!e.target.closest('#goalBtn')) return;
+  editingGoal = true;
+  renderGoal(stats());
+});
+$('goalBox').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const value = Math.round(Number($('goalInput').value));
+  if (!value || value < 1) { toast('Bitte eine Zahl eingeben'); return; }
+  if (value > CONFIG.MAX_GOAL) { toast(`Maximal ${fmt(CONFIG.MAX_GOAL)}`); return; }
+  editingGoal = false;
+  document.activeElement && document.activeElement.blur();
+  const old = goal;
+  goal = goalPending = value;
+  store('simon_goal', String(value));
+  render();
+  try {
+    await api.setGoal(value);
+    toast(`Ziel: ${fmt(value)}`);
+  } catch (err) {
+    console.error(err);
+    goal = old; store('simon_goal', String(old));
+    toast('Ziel nicht gespeichert – keine Verbindung');
+  }
+  goalPending = null;
+  render();
+});
+$('goalBox').addEventListener('focusout', () => {
+  // Tastatur geschlossen: geänderten Wert speichern, sonst Bearbeiten beenden
+  setTimeout(() => {
+    if (!editingGoal || $('goalBox').contains(document.activeElement)) return;
+    const inp = $('goalInput'), v = inp && Math.round(Number(inp.value));
+    if (v && v !== goal && v <= CONFIG.MAX_GOAL) $('goalForm').requestSubmit();   // z. B. "Fertig" auf der iPhone-Tastatur
+    else { editingGoal = false; renderGoal(stats()); }
+  }, 150);
+});
+
+$('openLog').addEventListener('click', () => { editingId = confirmId = null; location.hash = 'verlauf'; });
+$('closeLog').addEventListener('click', () => { if (location.hash === '#verlauf' && history.length > 1) history.back(); else location.hash = ''; });
+window.addEventListener('hashchange', route);
+
+$('groups').addEventListener('click', async (e) => {
+  const btn = e.target.closest('button[data-act]');
+  if (!btn) return;
+  const id = btn.dataset.id;
+  if (pendingAdds.has(id) || pendingEdit.has(id)) { toast('Wird noch gespeichert …'); return; }
+  if (btn.dataset.act === 'edit') { editingId = id; confirmId = null; renderLog(); return; }
+  if (btn.dataset.act === 'del') {
+    if (confirmId !== id) {
+      confirmId = id; editingId = null; renderLog();
+      clearTimeout(confirmTimer);
+      confirmTimer = setTimeout(() => { confirmId = null; renderLog(); }, 3000);
+      return;
+    }
+    clearTimeout(confirmTimer);
+    confirmId = null;
+    pendingDel.add(id);
+    render();
+    try {
+      await api.remove(id);
+      serverLogs = serverLogs.filter((l) => l.id !== id);
+      toast('Eintrag gelöscht');
+    } catch (err) { console.error(err); toast('Löschen fehlgeschlagen'); }
+    pendingDel.delete(id);
+    mutations++;
+    render();
+  }
+});
+
+$('groups').addEventListener('submit', async (e) => {
+  const form = e.target.closest('form[data-edit]');
+  if (!form) return;
+  e.preventDefault();
+  const id = form.dataset.edit;
+  const amount = Math.round(Number(form.querySelector('input').value));
+  if (!amount || amount < 1) { toast('Bitte eine Zahl eingeben'); return; }
+  if (amount > CONFIG.MAX_PER_ENTRY) { toast(`Maximal ${CONFIG.MAX_PER_ENTRY} pro Eintrag`); return; }
+  editingId = null;
+  document.activeElement && document.activeElement.blur();
+  pendingEdit.set(id, amount);
+  render();
+  try {
+    await api.update(id, amount);
+    serverLogs = serverLogs.map((l) => (l.id === id ? { ...l, amount } : l));
+    toast('Gespeichert');
+  } catch (err) { console.error(err); toast('Speichern fehlgeschlagen'); }
+  pendingEdit.delete(id);
+  mutations++;
+  render();
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape') return;
+  if (editingId) { editingId = null; renderLog(); }
+  if (editingGoal) { editingGoal = false; document.activeElement && document.activeElement.blur(); renderGoal(stats()); }
+});
+
+/* ---------- Kein Wischen auf der Startseite ---------- */
+document.addEventListener('touchmove', (e) => {
+  if (document.documentElement.classList.contains('lock')) e.preventDefault();
+}, { passive: false });
+document.addEventListener('gesturestart', (e) => e.preventDefault());
+document.addEventListener('focusout', () => {
+  if (document.documentElement.classList.contains('lock')) setTimeout(() => window.scrollTo(0, 0), 50);
+});
+
+/* ---------- Live-Updates ---------- */
+let liveTimer;
+function connectLive() {
+  api.live(() => { clearTimeout(liveTimer); liveTimer = setTimeout(refresh, 250); }, (status) => {
+    if (status === 'SUBSCRIBED') { $('status').classList.remove('off'); refresh(); }
+    else if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED' || status === 'ERROR') $('status').classList.add('off');
+  });
+}
+let hiddenAt = 0;
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { hiddenAt = Date.now(); return; }
+  refresh();
+  if (Date.now() - hiddenAt > 30000) connectLive();   // nach längerer Pause Live-Verbindung erneuern
+  render();                                           // "heute" und Tag aktualisieren
+});
+window.addEventListener('online', () => { refresh(); connectLive(); });
+window.addEventListener('pageshow', (e) => { if (e.persisted) refresh(); });
+setInterval(() => { if (document.visibilityState === 'visible') refresh(); }, 20000);
+
+route();
+refresh();
+connectLive();
+</script>
+</body>
+</html>
